@@ -1,0 +1,22 @@
+{
+	"name": "Runtime.MemoryAI",
+	"assets":
+	[
+		"ModuleDescription.bay"
+	],
+	"groups":
+	[
+		"ai"
+	],
+	"src": "./bay",
+	"dest":
+	{
+		"php": "./php",
+		"es6": "./es6",
+		"nodejs": "./nodejs"
+	},
+	"allow":
+	[
+		"\\.bay$"
+	]
+}
