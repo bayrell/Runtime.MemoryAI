@@ -51,6 +51,7 @@ class Space extends Record
 		/* Fields */
 		new BigIntType{"name": "id"},
 		new StringType{"name": "name", "length": 50},
+		new StringType{"name": "description"},
 		new DateTimeType{"name": "gmtime_add", "autocreate": true},
 		new DateTimeType{"name": "gmtime_edit", "autoupdate": true},
 	];

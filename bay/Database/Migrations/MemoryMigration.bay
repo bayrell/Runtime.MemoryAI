@@ -62,6 +62,7 @@ class MemoryMigration extends BaseMigration
 				"CREATE TABLE `" ~ table_name ~ "` (
 					`id` BIGINT NOT NULL AUTO_INCREMENT,
 					`name` VARCHAR(255) NOT NULL DEFAULT '',
+					`description` VARCHAR(255) NOT NULL DEFAULT '',
 					`gmtime_add` DATETIME NOT NULL,
 					`gmtime_edit` DATETIME NOT NULL,
 					PRIMARY KEY (`id`),

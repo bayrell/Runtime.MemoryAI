@@ -1,0 +1,160 @@
+/*!
+ *  BayLang Technology
+ *
+ *  (c) Copyright 2016-2025 "Ildar Bikmamatov" <support@bayrell.org>
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+
+namespace Runtime.MemoryAI.Cabinet.Api;
+
+use Runtime.Serializer.IntegerType;
+use Runtime.Serializer.MapType;
+use Runtime.Serializer.StringType;
+use Runtime.Serializer.TextType;
+use Runtime.Serializer.Required;
+use Runtime.Web.Annotations.ApiMethod;
+use Runtime.Widget.Api.SaveApi;
+use Runtime.MemoryAI.Database.Memory;
+
+
+/**
+ * Save API for AI Memory
+ */
+class MemorySaveApi extends SaveApi
+{
+	/**
+	 * Returns api name
+	 */
+	pure string getApiName() => "app.memory_ai.cabinet.agent";
+	
+	
+	/**
+	 * Returns record name
+	 */
+	pure string getRecordName() => classof Memory;
+	
+	
+	/**
+	 * Returns data rules
+	 */
+	void getDataRules(MapType rules)
+	{
+	}
+	
+	
+	/**
+	 * Returns item rules
+	 */
+	void getItemRules(MapType rules)
+	{
+		rules.addType("id", new IntegerType());
+		rules.addType("type", new Required());
+		rules.addType("type", new StringType());
+		rules.addType("content", new Required());
+		rules.addType("content", new TextType());
+		rules.addType("agent_id", new IntegerType());
+		rules.addType("priority", new IntegerType());
+	}
+	
+	
+	/**
+	 * Returns item fields
+	 */
+	Vector<string> getItemFields() =>
+	[
+		"id",
+		"type",
+		"content",
+		"agent_id",
+		"priority",
+		"gmtime_add",
+		"gmtime_edit",
+	];
+	
+	
+	/**
+	 * Returns save fields
+	 */
+	Vector<string> getSaveFields() =>
+	[
+		"type",
+		"content",
+		"agent_id",
+		"priority",
+	];
+	
+	
+	/**
+	 * Build query
+	 */
+	async void buildQuery(Query q)
+	{
+		await parent(q);
+	}
+	
+	
+	/**
+	 * Save before
+	 */
+	async void onSaveBefore()
+	{
+		await parent();
+	}
+	
+	
+	/**
+	 * Save after
+	 */
+	async void onSaveAfter()
+	{
+		await parent();
+	}
+	
+	
+	/**
+	 * Delete before
+	 */
+	async void onDeleteBefore()
+	{
+		await parent();
+	}
+	
+	
+	/**
+	 * Delete after
+	 */
+	async void onDeleteAfter()
+	{
+	}
+	
+	
+	/**
+	 * Save action
+	 */
+	@ApiMethod{ "name": "save" }
+	async void actionSave()
+	{
+		await parent();
+	}
+	
+	
+	/**
+	 * Delete action
+	 */
+	@ApiMethod{ "name": "delete" }
+	async void actionDelete()
+	{
+		await parent();
+	}
+}

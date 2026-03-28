@@ -1,0 +1,172 @@
+/*!
+ *  BayLang Technology
+ *
+ *  (c) Copyright 2016-2025 "Ildar Bikmamatov" <support@bayrell.org>
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+
+namespace Runtime.MemoryAI.Cabinet.Api;
+
+use Runtime.Serializer.IntegerType;
+use Runtime.Serializer.MapType;
+use Runtime.Serializer.StringType;
+use Runtime.Serializer.TextType;
+use Runtime.Serializer.Required;
+use Runtime.Web.Annotations.ApiMethod;
+use Runtime.Widget.Api.SaveApi;
+use Runtime.MemoryAI.Database.MemoryVersion;
+
+
+/**
+ * Save API for AI Memory Version
+ */
+class MemoryVersionSaveApi extends SaveApi
+{
+	/**
+	 * Returns api name
+	 */
+	pure string getApiName() => "app.memory_ai.cabinet.version";
+	
+	
+	/**
+	 * Returns record name
+	 */
+	pure string getRecordName() => classof MemoryVersion;
+	
+	
+	/**
+	 * Returns data rules
+	 */
+	void getDataRules(MapType rules)
+	{
+	}
+	
+	
+	/**
+	 * Returns item rules
+	 */
+	void getItemRules(MapType rules)
+	{
+		rules.addType("id", new IntegerType());
+		rules.addType("memory_id", new Required());
+		rules.addType("memory_id", new IntegerType());
+		rules.addType("content", new Required());
+		rules.addType("content", new TextType());
+		rules.addType("version", new IntegerType());
+	}
+	
+	
+	/**
+	 * Returns item fields
+	 */
+	Vector<string> getItemFields() =>
+	[
+		"id",
+		"memory_id",
+		"content",
+		"version",
+		"gmtime_add",
+	];
+	
+	
+	/**
+	 * Returns save fields
+	 */
+	Vector<string> getSaveFields() =>
+	[
+		"memory_id",
+		"content",
+		"version",
+	];
+	
+	
+	/**
+	 * Build query
+	 */
+	async void buildQuery(Query q)
+	{
+		await parent(q);
+	}
+	
+	
+	/**
+	 * Save before
+	 */
+	async void onSaveBefore()
+	{
+		await parent();
+		
+		/* Auto-increment version if not provided */
+		if (!this.data.has("version"))
+		{
+			/* Find latest version for this memory_id */
+			var query = new Query();
+			query.select(["MAX(version) as max_version"]);
+			query.from("ai_memory_version");
+			query.where("memory_id", "=", this.data.get("memory_id"));
+			
+			var result = await this.db.fetchOne(query);
+			var maxVersion = result ? result.get("max_version", 0) : 0;
+			
+			/* Set next version */
+			this.data.set("version", maxVersion + 1);
+		}
+	}
+	
+	
+	/**
+	 * Save after
+	 */
+	async void onSaveAfter()
+	{
+		await parent();
+	}
+	
+	
+	/**
+	 * Delete before
+	 */
+	async void onDeleteBefore()
+	{
+		await parent();
+	}
+	
+	
+	/**
+	 * Delete after
+	 */
+	async void onDeleteAfter()
+	{
+	}
+	
+	
+	/**
+	 * Save action
+	 */
+	@ApiMethod{ "name": "save" }
+	async void actionSave()
+	{
+		await parent();
+	}
+	
+	
+	/**
+	 * Delete action
+	 */
+	@ApiMethod{ "name": "delete" }
+	async void actionDelete()
+	{
+		await parent();
+	}
+}
