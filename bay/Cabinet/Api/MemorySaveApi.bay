@@ -18,6 +18,7 @@
 
 namespace Runtime.MemoryAI.Cabinet.Api;
 
+use Runtime.ORM.Query;
 use Runtime.Serializer.IntegerType;
 use Runtime.Serializer.MapType;
 use Runtime.Serializer.StringType;

@@ -16,10 +16,11 @@
  *  limitations under the License.
  */
 
-namespace Runtime.MemoryAI;
+namespace Runtime.MemoryAI.Cabinet;
 
 use Runtime.Entity.Entity;
 use Runtime.Web.Annotations.Api;
+use Runtime.Web.Annotations.Route;
 
 
 class ModuleDescription
@@ -49,6 +50,7 @@ class ModuleDescription
 	 */
 	pure Vector<Entity> entities() =>
 	[
+		#ifdef BACKEND then
 		new Api("Runtime.MemoryAI.Cabinet.Api.AgentListApi"),
 		new Api("Runtime.MemoryAI.Cabinet.Api.AgentSaveApi"),
 		new Api("Runtime.MemoryAI.Cabinet.Api.MemorySearchApi"),
@@ -57,5 +59,7 @@ class ModuleDescription
 		new Api("Runtime.MemoryAI.Cabinet.Api.MemoryVersionSearchApi"),
 		new Api("Runtime.MemoryAI.Cabinet.Api.SpaceListApi"),
 		new Api("Runtime.MemoryAI.Cabinet.Api.SpaceSaveApi"),
+		new Route("Runtime.MemoryAI.Cabinet.Routes"),
+		#endif
 	];
 }

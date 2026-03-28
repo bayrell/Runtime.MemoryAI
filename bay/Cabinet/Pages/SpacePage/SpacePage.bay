@@ -1,0 +1,350 @@
+/*!
+ *  BayLang Technology
+ *
+ *  (c) Copyright 2016-2025 "Ildar Bikmamatov" <support@bayrell.org>
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+
+<class name="Runtime.MemoryAI.Cabinet.Pages.SpacePage.SpacePage">
+
+<use name="Runtime.Widget.Button" component="true" />
+<use name="Runtime.Widget.Input" component="true" />
+<use name="Runtime.Widget.TextArea" component="true" />
+<use name="Runtime.Widget.Dialog.Dialog" component="true" />
+
+<style lang="scss">
+.space_page {
+	padding: 20px;
+	max-width: 1200px;
+	margin: 0 auto;
+
+	&__header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 20px;
+	}
+
+	&__title {
+		font-size: 24px;
+		font-weight: bold;
+		color: var(--color-text);
+	}
+
+	&__actions {
+		display: flex;
+		gap: 10px;
+	}
+
+	&__search {
+		display: flex;
+		gap: 10px;
+		margin-bottom: 20px;
+	}
+
+	&__search_input {
+		flex: 1;
+	}
+
+	&__list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 20px;
+	}
+
+	&__item {
+		background: var(--color-background);
+		border: 1px solid var(--color-border);
+		border-radius: 8px;
+		padding: 15px;
+		cursor: pointer;
+		transition: border-color 0.2s;
+
+		&:hover {
+			border-color: var(--color-primary);
+		}
+
+		&--active {
+			border-color: var(--color-primary);
+			background: var(--color-background-secondary);
+		}
+	}
+
+	&__item_name {
+		font-size: 18px;
+		font-weight: 600;
+		margin-bottom: 8px;
+		color: var(--color-text);
+	}
+
+	&__item_description {
+		font-size: 14px;
+		color: var(--color-text-secondary);
+	}
+
+	&__editor {
+		background: var(--color-background);
+		border: 1px solid var(--color-border);
+		border-radius: 8px;
+		padding: 20px;
+		margin-top: 20px;
+	}
+
+	&__editor_title {
+		font-size: 18px;
+		font-weight: 600;
+		margin-bottom: 15px;
+		color: var(--color-text);
+	}
+
+	&__form {
+		display: flex;
+		flex-direction: column;
+		gap: 15px;
+	}
+
+	&__form_row {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		
+		.textarea{
+			min-height: 200px;
+		}
+	}
+
+	&__form_label {
+		font-size: 14px;
+		font-weight: 500;
+		color: var(--color-text);
+	}
+
+	&__form_actions {
+		display: flex;
+		gap: 10px;
+		margin-top: 10px;
+	}
+
+	&__loading {
+		text-align: center;
+		padding: 40px;
+		color: var(--color-text-secondary);
+	}
+}
+</style>
+
+<template name="renderDialog">
+	<Dialog model={{ this.model.dialog }}>
+		<slot name="title">
+			{{ this.model.selected_id > 0 ? 'Edit Space' : 'Create Space' }}
+		</slot>
+		<slot name="content">
+			%if (this.model.is_editing)
+			{
+				<div class="space_page__form">
+					<div class="space_page__form_row">
+						<label class="space_page__form_label">Name</label>
+						<Input
+							name="name"
+							value={{ this.model.space.name }}
+							placeholder="Enter name"
+							@event:valueChange="this.onFieldChange('name', event.value)"
+						/>
+					</div>
+					<div class="space_page__form_row">
+						<label class="space_page__form_label">Description</label>
+						<TextArea
+							name="description"
+							value={{ this.model.space.description }}
+							placeholder="Enter description"
+							@event:valueChange="this.onFieldChange('description', event.value)"
+						/>
+					</div>
+					%render this.renderWidget(this.model.result, {
+						"class": "result--center",
+					});
+				</div>
+			}
+		</slot>
+		<slot name="footer">
+			<div class="space_page__form_actions">
+				<Button
+					styles=["primary"]
+					@event:click="this.onSave()"
+				>Save</Button>
+				%if (this.model.selected_id > 0)
+				{
+					<Button
+						styles=["danger"]
+						@event:click="this.onDelete()"
+					>Delete</Button>
+				}
+				<Button
+					styles=["secondary"]
+					@event:click="this.onCancel()"
+				>Cancel</Button>
+			</div>
+		</slot>
+	</Dialog>
+</template>
+
+<template>
+	<div class="space_page">
+		<!-- Header -->
+		<div class="space_page__header">
+			<h1 class="space_page__title">Spaces</h1>
+			<div class="space_page__actions">
+				<Button
+					styles=["primary"]
+					@event:click="this.createSpace()"
+				>Create</Button>
+			</div>
+		</div>
+		
+		<!-- Search -->
+		<div class="space_page__search">
+			<Input
+				class="space_page__search_input"
+				name="search"
+				value={{ this.model.search }}
+				placeholder="Search spaces..."
+				@event:valueChange="this.onSearchChange(event.value)"
+				@event:keypress="this.onKeypress(event)"
+			/>
+			<Button
+				styles=["secondary"]
+				@event:click="this.onSearch()"
+			>Search</Button>
+		</div>
+		
+		<!-- Loading -->
+		%if (this.model.is_loading)
+		{
+			<div class="space_page__loading">
+				Loading...
+			</div>
+		}
+		
+		<!-- List -->
+		%if (not this.model.is_loading)
+		{
+			<div class="space_page__list">
+				%for (var item in this.model.spaces)
+				{
+					<div
+						class="space_page__item"
+						class={{ "item.id == this.model.selected_id" ?"space_page__item--active" : "" }}
+						@click="this.selectSpace(item.id)"
+					>
+						<div class="space_page__item_name">{{ item.name }}</div>
+						<div class="space_page__item_description">{{ item.description }}</div>
+					</div>
+				}
+			</div>
+		}
+		
+		%render this.renderDialog();
+	</div>
+</template>
+
+<script>
+
+
+/**
+ * Handle search change
+ */
+void onSearchChange(string value)
+{
+	this.model.updateSearch(value);
+}
+
+
+/**
+ * Handle keypress event
+ */
+void onKeypress(var event)
+{
+	/* Check if Enter key was pressed (key code 13) */
+	if (event.keyCode == 13)
+	{
+		this.model.updateSearch(event.target.value);
+		this.onSearch();
+	}
+}
+
+
+/**
+ * Handle search button click
+ */
+void onSearch()
+{
+	this.model.loadSpaces();
+}
+
+
+/**
+ * Select space for editing
+ */
+void selectSpace(int id)
+{
+	this.model.selectSpace(id);
+}
+
+
+/**
+ * Create new space
+ */
+void createSpace()
+{
+	this.model.createSpace();
+}
+
+
+/**
+ * Handle field change
+ */
+void onFieldChange(string field, string value)
+{
+	this.model.updateField(field, value);
+}
+
+
+/**
+ * Save space
+ */
+async void onSave()
+{
+	await this.model.saveSpace();
+}
+
+
+/**
+ * Delete space
+ */
+async void onDelete()
+{
+	await this.model.deleteSpace();
+}
+
+
+/**
+ * Cancel editing
+ */
+void onCancel()
+{
+	this.model.cancelEdit();
+}
+</script>
+
+</class>

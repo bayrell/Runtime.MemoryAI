@@ -21,6 +21,7 @@ namespace Runtime.MemoryAI.Cabinet.Api;
 use Runtime.Entity.Entity;
 use Runtime.MemoryAI.Database.Agent;
 use Runtime.ORM.Query;
+use Runtime.Serializer.IntegerType;
 use Runtime.Serializer.MapType;
 use Runtime.Serializer.StringType;
 use Runtime.Web.Annotations.ApiMethod;

@@ -1,0 +1,65 @@
+/*!
+ *  BayLang Technology
+ *
+ *  (c) Copyright 2016-2025 "Ildar Bikmamatov" <support@bayrell.org>
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+
+namespace Runtime.MemoryAI.Models;
+
+use Runtime.BaseDTO;
+use Runtime.DateTime;
+use Runtime.Serializer.DateTimeType;
+use Runtime.Serializer.IntegerType;
+use Runtime.Serializer.ObjectType;
+use Runtime.Serializer.StringType;
+
+
+/**
+ * Space Model
+ *
+ * Represents a workspace or space entity
+ */
+class Space extends BaseDTO
+{
+	/* Space ID */
+	public int id = 0;
+	
+	/* Space name */
+	public string name = "";
+	
+	/* Space description */
+	public string description = "";
+	
+	/* Creation time */
+	public DateTime gmtime_add;
+	
+	/* Edit time */
+	public DateTime gmtime_edit;
+	
+	
+	/**
+	 * Serialize object
+	 */
+	static void serialize(ObjectType rules)
+	{
+		parent(rules);
+		
+		rules.addType("id", new IntegerType());
+		rules.addType("name", new StringType());
+		rules.addType("description", new StringType());
+		rules.addType("gmtime_add", new DateTimeType());
+		rules.addType("gmtime_edit", new DateTimeType());
+	}
+}

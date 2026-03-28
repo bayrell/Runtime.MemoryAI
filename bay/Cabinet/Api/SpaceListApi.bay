@@ -82,7 +82,10 @@ class SpaceListApi extends SearchApi
 		if (this.data.has("search"))
 		{
 			string search = this.data.get("search");
-			q.where("name", "LIKE", "%" ~ search ~ "%");
+			if (search)
+			{
+				q.where("name", "LIKE", "%" ~ search ~ "%");
+			}
 		}
 	}
 	
