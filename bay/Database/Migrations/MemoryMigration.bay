@@ -41,9 +41,79 @@ class MemoryMigration extends BaseMigration
 	 */
 	Vector<string> migrations =
 	[
+		"create_ai_space",
+		"create_ai_agent",
 		"create_ai_memory",
 		"create_ai_memory_version",
+		"create_foreign_keys",
 	];
+	
+	
+	/**
+	 * Create space table
+	 */
+	BaseMigration create_ai_space() => new BaseMigration
+	{
+		"up": async void ()
+		{
+			string table_name = this.connection.getTableName("ai_space");
+			this.comment("Create table " ~ table_name);
+			await this.executeSQL(
+				"CREATE TABLE `" ~ table_name ~ "` (
+					`id` BIGINT NOT NULL AUTO_INCREMENT,
+					`name` VARCHAR(255) NOT NULL DEFAULT '',
+					`gmtime_add` DATETIME NOT NULL,
+					`gmtime_edit` DATETIME NOT NULL,
+					PRIMARY KEY (`id`),
+					INDEX `idx_name` (`name`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+			);
+		},
+		"down": async void ()
+		{
+			string table_name = this.connection.getTableName("space");
+			this.comment("Drop table " ~ table_name);
+			await this.executeSQL(
+				"DROP TABLE IF EXISTS `" ~ table_name ~ "`"
+			);
+		},
+	};
+	
+	
+	/**
+	 * Create ai_agent table
+	 */
+	BaseMigration create_ai_agent() => new BaseMigration
+	{
+		"up": async void ()
+		{
+			string table_name = this.connection.getTableName("ai_agent");
+			this.comment("Create table " ~ table_name);
+			await this.executeSQL(
+				"CREATE TABLE `" ~ table_name ~ "` (
+					`id` BIGINT NOT NULL AUTO_INCREMENT,
+					`name` VARCHAR(255) NOT NULL DEFAULT '',
+					`type` VARCHAR(50) NOT NULL DEFAULT '',
+					`description` TEXT NOT NULL,
+					`space_id` BIGINT NOT NULL DEFAULT 0,
+					`priority` BIGINT NOT NULL DEFAULT 0,
+					`config` TEXT NOT NULL,
+					`gmtime_add` DATETIME NOT NULL,
+					`gmtime_edit` DATETIME NOT NULL,
+					PRIMARY KEY (`id`),
+					INDEX `idx_space_id` (`space_id`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+			);
+		},
+		"down": async void ()
+		{
+			string table_name = this.connection.getTableName("ai_agent");
+			this.comment("Drop table " ~ table_name);
+			await this.executeSQL(
+				"DROP TABLE IF EXISTS `" ~ table_name ~ "`"
+			);
+		},
+	};
 	
 	
 	/**
@@ -88,7 +158,6 @@ class MemoryMigration extends BaseMigration
 		"up": async void ()
 		{
 			string table_name = this.connection.getTableName("ai_memory_version");
-			string memory_table = this.connection.getTableName("ai_memory");
 			this.comment("Create table " ~ table_name);
 			await this.executeSQL(
 				"CREATE TABLE `" ~ table_name ~ "` (
@@ -99,8 +168,7 @@ class MemoryMigration extends BaseMigration
 					`gmtime_add` DATETIME NOT NULL,
 					PRIMARY KEY (`id`),
 					INDEX `idx_memory_id` (`memory_id`),
-					INDEX `idx_memory_version` (`memory_id`, `version`),
-					CONSTRAINT `fk_memory_id` FOREIGN KEY (`memory_id`) REFERENCES `" ~ memory_table ~ "` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+					INDEX `idx_memory_version` (`memory_id`, `version`)
 				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
 			);
 		},
@@ -110,6 +178,64 @@ class MemoryMigration extends BaseMigration
 			this.comment("Drop table " ~ table_name);
 			await this.executeSQL(
 				"DROP TABLE IF EXISTS `" ~ table_name ~ "`"
+			);
+		},
+	};
+	
+	
+	/**
+	 * Create foreign keys
+	 */
+	BaseMigration create_foreign_keys() => new BaseMigration
+	{
+		"up": async void ()
+		{
+			string space_table = this.connection.getTableName("ai_space");
+			string agent_table = this.connection.getTableName("ai_agent");
+			string memory_table = this.connection.getTableName("ai_memory");
+			string memory_version_table = this.connection.getTableName("ai_memory_version");
+			
+			this.comment("Create foreign keys");
+			
+			/* Add foreign key for ai_agent.space_id */
+			await this.executeSQL(
+				"ALTER TABLE `" ~ agent_table ~ "` " ~
+				"ADD CONSTRAINT `fk_agent_space` FOREIGN KEY (`space_id`) " ~
+				"REFERENCES `" ~ space_table ~ "` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+			);
+			
+			/* Add foreign key for ai_memory.agent_id */
+			await this.executeSQL(
+				"ALTER TABLE `" ~ memory_table ~ "` " ~
+				"ADD CONSTRAINT `fk_memory_agent` FOREIGN KEY (`agent_id`) " ~
+				"REFERENCES `" ~ agent_table ~ "` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+			);
+			
+			/* Add foreign key for ai_memory_version.memory_id */
+			await this.executeSQL(
+				"ALTER TABLE `" ~ memory_version_table ~ "` " ~
+				"ADD CONSTRAINT `fk_memory_version_memory` FOREIGN KEY (`memory_id`) " ~
+				"REFERENCES `" ~ memory_table ~ "` (`id`) ON DELETE CASCADE ON UPDATE CASCADE"
+			);
+		},
+		"down": async void ()
+		{
+			string agent_table = this.connection.getTableName("ai_agent");
+			string memory_table = this.connection.getTableName("ai_memory");
+			string memory_version_table = this.connection.getTableName("ai_memory_version");
+			
+			this.comment("Drop foreign keys");
+			
+			await this.executeSQL(
+				"ALTER TABLE `" ~ agent_table ~ "` DROP FOREIGN KEY `fk_agent_space`"
+			);
+			
+			await this.executeSQL(
+				"ALTER TABLE `" ~ memory_table ~ "` DROP FOREIGN KEY `fk_memory_agent`"
+			);
+			
+			await this.executeSQL(
+				"ALTER TABLE `" ~ memory_version_table ~ "` DROP FOREIGN KEY `fk_memory_version_memory`"
 			);
 		},
 	};

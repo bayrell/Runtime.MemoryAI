@@ -22,8 +22,10 @@ use Runtime.Entity.Entity;
 use Runtime.ORM.Annotations.Migration;
 use Runtime.ORM.Annotations.Table;
 use Runtime.MemoryAI.Database.Migrations.MemoryMigration;
+use Runtime.MemoryAI.Database.Agent;
 use Runtime.MemoryAI.Database.Memory;
 use Runtime.MemoryAI.Database.MemoryVersion;
+use Runtime.MemoryAI.Database.Space;
 
 
 class ModuleDescription
@@ -53,8 +55,10 @@ class ModuleDescription
 	[
 		#ifdef BACKEND then
 		new Migration(classof MemoryMigration),
+		new Table(classof Agent),
 		new Table(classof Memory),
 		new Table(classof MemoryVersion),
+		new Table(classof Space),
 		#endif
 	];
 }
