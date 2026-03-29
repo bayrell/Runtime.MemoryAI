@@ -1,7 +1,7 @@
 /*!
- *  BayLang Technology
+ *  BayLang AI
  *
- *  (c) Copyright 2016-2025 "Ildar Bikmamatov" <support@bayrell.org>
+ *  (c) Copyright 2026 "Ildar Bikmamatov" <support@bayrell.org>
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -18,42 +18,25 @@
 
 namespace Runtime.MemoryAI.Cabinet.Pages.SpacePage;
 
+use Runtime.ApiResult;
 use Runtime.BaseModel;
 use Runtime.Entity.Entity;
+use Runtime.Serializer.IntegerType;
+use Runtime.Serializer.MapType;
 use Runtime.Serializer.ObjectType;
+use Runtime.Serializer.StringType;
 use Runtime.Serializer.VectorType;
 use Runtime.MemoryAI.Cabinet.Pages.SpacePage.SpacePage;
 use Runtime.MemoryAI.Models.Space;
 use Runtime.Web.RenderContainer;
-use Runtime.Widget.ResultModel;
-use Runtime.Widget.Dialog.DialogModel;
+use Runtime.Widget.Table.TableManager;
 
 
 class SpacePageModel extends BaseModel
 {
 	string component = classof SpacePage;
-	
-	/* Space list */
-	public Vector<Space> spaces = [];
-	
-	/* Current space */
-	public Space space = null;
-	
-	/* Search query */
-	public string search = "";
-	
-	/* Selected space id */
-	public int selected_id = 0;
-	
-	/* Is editing */
-	public bool is_editing = false;
-	
-	/* Is loading */
-	public bool is_loading = false;
-	
-	/* Dialog */
-	public DialogModel dialog = null;
-	public ResultModel result = null;
+	TableManager manager = null;
+	int space_id = 0;
 	
 	
 	/**
@@ -62,8 +45,8 @@ class SpacePageModel extends BaseModel
 	static void serialize(ObjectType rules)
 	{
 		parent(rules);
-		rules.addType("spaces", new VectorType(new ObjectType{"class_name": classof Space}));
-		rules.addType("space", new ObjectType{ "class_name": classof Space });
+		rules.addType("manager", new ObjectType());
+		rules.addType("space_id", new IntegerType());
 	}
 	
 	
@@ -73,8 +56,40 @@ class SpacePageModel extends BaseModel
 	void initWidget(Map params)
 	{
 		parent(params);
-		this.dialog = this.createWidget(classof DialogModel);
-		this.result = this.createWidget(classof ResultModel);
+		this.manager = this.createWidget(
+			classof TableManager,
+			{
+				"autoload": true,
+				"api_name": "app.memory_ai.cabinet.space",
+				"foreign_rules": new MapType
+				{
+					"space_id": new IntegerType(),
+				},
+				"data_object": classof Space,
+				"primary_rules": new MapType
+				{
+					"id": new IntegerType(),
+				},
+				"item_rules": new ObjectType
+				{
+					"class_name": classof Space,
+				},
+				"form_fields":
+				[
+					{
+						"name": "name",
+						"label": "Name",
+						"component": "Runtime.Widget.Input",
+					},
+					{
+						"name": "description",
+						"label": "Description",
+						"component": "Runtime.Widget.TextArea",
+					}
+				],
+				"title": method this.getTitle,
+			}
+		);
 	}
 	
 	
@@ -83,163 +98,37 @@ class SpacePageModel extends BaseModel
 	 */
 	async void loadData(RenderContainer container)
 	{
+		var route = this.layout.get("route");
+		this.space_id = route.matches.get("space_id");
+		this.manager.setForeignKey({
+			"space_id": this.space_id
+		});
+		
 		await parent(container);
-		await this.loadSpaces();
 	}
 	
 	
 	/**
-	 * Load spaces from API
+	 * Search
 	 */
-	async void loadSpaces()
+	async void searchFilter()
 	{
-		this.is_loading = true;
-		
-		var response = await this.layout.sendApi(
-		{
-			"api_name": "app.memory_ai.cabinet.space",
-			"method_name": "search",
-			"data":
-			{
-				"search": this.search,
-			}
-		});
-		
-		if (response.isSuccess())
-		{
-			var items = response.data.get("items");
-			this.spaces = this.filter("spaces", response.data.get("items"));
-		}
-		
-		this.is_loading = false;
+		this.manager.loader.setApiParams({
+			"search": this.search,
+		})
+		await this.manager.loader.reload();
 	}
 	
 	
 	/**
-	 * Select space for editing
+	 * Returns title
 	 */
-	void selectSpace(int id)
+	string getTitle(string action, Map item)
 	{
-		this.selected_id = id;
-		this.is_editing = true;
-		
-		/* Find space in list */
-		for (var space in this.spaces)
-		{
-			if (space.id == id)
-			{
-				this.space = space;
-				break;
-			}
-		}
-	}
-	
-	
-	/**
-	 * Create new space
-	 */
-	void createSpace()
-	{
-		this.selected_id = 0;
-		this.is_editing = true;
-		this.dialog.show();
-		this.space = new Space
-		{
-			"id": 0,
-			"name": "",
-			"description": "",
-		};
-	}
-	
-	
-	/**
-	 * Save space
-	 */
-	async void saveSpace()
-	{
-		this.result.setWaitMessage();
-		
-		var response = await this.layout.sendApi(
-		{
-			"api_name": "app.memory_ai.cabinet.space",
-			"method_name": "save",
-			"data": {
-				"item": this.space,
-			},
-		});
-		
-		this.result.setApiResult(response);
-		if (response.isSuccess())
-		{
-			this.is_editing = false;
-			this.loadSpaces();
-			this.dialog.hide();
-		}
-	}
-	
-	
-	/**
-	 * Delete space
-	 */
-	async void deleteSpace()
-	{
-		if (this.selected_id == 0) return;
-		
-		this.result.setWaitMessage();
-		
-		var response = await this.layout.sendApi(
-		{
-			"api_name": "app.memory_ai.cabinet.space",
-			"method_name": "delete",
-			"data":
-			{
-				"pk":
-				{
-					"id": this.selected_id,
-				}
-			}
-		});
-		
-		this.result.setApiResult(response);
-		if (response.isSuccess())
-		{
-			this.is_editing = false;
-			this.selected_id = 0;
-			this.loadSpaces();
-			this.dialog.hide();
-		}
-	}
-	
-	
-	/**
-	 * Cancel editing
-	 */
-	void cancelEdit()
-	{
-		this.is_editing = false;
-		this.space = null;
-		this.selected_id = 0;
-		this.dialog.hide();
-	}
-	
-	
-	/**
-	 * Update search query
-	 */
-	void updateSearch(string value)
-	{
-		this.search = value;
-	}
-	
-	
-	/**
-	 * Update space field
-	 */
-	void updateField(string field, string value)
-	{
-		if (this.space != null)
-		{
-			this.space.set(field, value);
-		}
+		if (action == "add") return "Add space";
+		if (action == "edit") return "Edit space " ~ item.get("name");
+		if (action == "delete") return "Delete space " ~ item.get("name");
+		if (action == "delete_message") return "Do you really want to delete?";
+		return "";
 	}
 }

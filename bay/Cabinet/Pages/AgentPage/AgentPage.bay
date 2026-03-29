@@ -1,0 +1,246 @@
+/*!
+ *  BayLang AI
+ *
+ *  (c) Copyright 2026 "Ildar Bikmamatov" <support@bayrell.org>
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+
+<class name="Runtime.MemoryAI.Cabinet.Pages.AgentPage.AgentPage">
+
+<use name="Runtime.Widget.Button" component="true" />
+<use name="Runtime.Widget.Input" component="true" />
+<use name="Runtime.Widget.TextArea" component="true" />
+<use name="Runtime.Widget.Dialog.Dialog" component="true" />
+<use name="Runtime.Widget.Form.FormRow" component="true" />
+<use name="Runtime.Widget.Table.TableWrap" component="true" />
+<use name="Runtime.MemoryAI.Cabinet.Pages.Icon" component="true" />
+<use name="Runtime.MemoryAI.Models.Agent" />
+
+<style lang="scss">
+.agent_page {
+	padding: 20px;
+	max-width: 1200px;
+	margin: 0 auto;
+
+	&__header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 20px;
+	}
+
+	&__title {
+		font-size: 24px;
+		font-weight: bold;
+		color: var(--color-text);
+	}
+
+	&__actions {
+		display: flex;
+		gap: 10px;
+	}
+
+	&__search {
+		display: flex;
+		gap: 10px;
+		margin-bottom: 20px;
+	}
+
+	&__search_input {
+		flex: 1;
+	}
+
+	&__list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 20px;
+	}
+
+	&__item {
+		background: var(--color-background);
+		border: 1px solid var(--color-border);
+		border-radius: 8px;
+		padding: 15px;
+		cursor: pointer;
+		transition: border-color 0.2s;
+
+		&:hover {
+			border-color: var(--color-primary);
+		}
+
+		&--active {
+			border-color: var(--color-primary);
+			background: var(--color-background-secondary);
+		}
+		
+		&_header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 10px;
+		}
+
+		&_name {
+			font-size: 18px;
+			color: var(--color-text);
+		}
+
+		&_description {
+			font-size: 14px;
+			color: var(--color-text-secondary);
+		}
+		
+		&_actions {
+			display: flex;
+			gap: 8px;
+			.icon{
+				width: 20px;
+				height: 20px;
+			}
+		}
+	}
+}
+</style>
+
+<template>
+	<div class="agent_page">
+		<!-- Header -->
+		<div class="agent_page__header">
+			<h1 class="agent_page__title">Agents</h1>
+			<div class="agent_page__actions">
+				<Button
+					styles=["primary"]
+					@event:click="this.createAgent()"
+				>Create</Button>
+			</div>
+		</div>
+		
+		<TableWrap model={{ this.model.manager }}>
+			<slot name="filter">
+				<!-- Search -->
+				<div class="agent_page__search">
+					<Input
+						class="agent_page__search_input"
+						name="search"
+						value={{ this.model.search }}
+						placeholder="Search agents..."
+						@event:valueChange="this.onSearchChange(event.value)"
+						@event:keypress="this.onKeypress(event)"
+					/>
+					<Button
+						styles=["secondary"]
+						@event:click="this.onSearch()"
+					>Search</Button>
+				</div>
+			</slot>
+			<slot name="table">
+				<div class="agent_page__list">
+					%for (var item in this.agents)
+					{
+						<a
+							href={{ this.layout.url("cabinet:memory:agent", { "agent_id": item.id }) }}
+							class="agent_page__item nolink"
+							class={{ item.id == this.model.selected_id ? "agent_page__item--active" : "" }}
+						>
+							<div class="agent_page__item_header">
+								<div class="agent_page__item_name">{{ item.name }}</div>
+								<div class="agent_page__item_actions">
+									<Icon name="edit" @event:click="this.showEdit(event, item);" />
+									<Icon name="delete" @event:click="this.showDelete(event, item);" />
+								</div>
+							</div>
+						</a>
+					}
+				</div>
+			</slot>
+		</TableWrap>
+	</div>
+</template>
+
+<script>
+
+
+/**
+ * Returns agents
+ */
+computed Vector agents()
+{
+	return this.model.manager.table.items;
+}
+
+
+/**
+ * Chage search item
+ */
+void onSearchChange(string value)
+{
+	this.model.search = value;
+}
+
+
+/**
+ * Key press
+ */
+void onKeypress(var event)
+{
+	if (event.keyCode == 13)
+	{
+		this.onSearchChange(event.target.value);
+		this.onSearch();
+	}
+}
+
+
+/**
+ * Search item
+ */
+void onSearch()
+{
+	this.model.searchFilter();
+}
+
+
+/**
+ * Create agent
+ */
+void createAgent()
+{
+	this.model.manager.showAddDialog();
+}
+
+
+/**
+ * Show edit dialog
+ */
+void showEdit(var event, Agent item)
+{
+	this.model.manager.showEditDialog(item.copy());
+	event.stopPropagation();
+	event.preventDefault();
+}
+
+
+/**
+ * Show delete dialog
+ */
+void showDelete(var event, Agent item)
+{
+	this.model.manager.showDeleteDialog(item.copy());
+	event.stopPropagation();
+	event.preventDefault();
+}
+
+</script>
+
+</class>

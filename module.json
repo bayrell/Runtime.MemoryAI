@@ -2,8 +2,12 @@
 	"name": "Runtime.MemoryAI",
 	"assets":
 	[
+		"Cabinet/Pages/AgentPage/AgentPage.bay",
+		"Cabinet/Pages/AgentPage/AgentPageModel.bay",
 		"Cabinet/Pages/SpacePage/SpacePage.bay",
 		"Cabinet/Pages/SpacePage/SpacePageModel.bay",
+		"Cabinet/Pages/Icon.bay",
+		"Models/Agent.bay",
 		"Models/Space.bay",
 		"ModuleDescription.bay"
 	],

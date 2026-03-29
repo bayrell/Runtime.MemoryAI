@@ -1,7 +1,7 @@
 /*!
- *  Bayrell Runtime Library
+ *  Bayrell AI
  *
- *  (c) Copyright 2016-2018 "Ildar Bikmamatov" <support@bayrell.org>
+ *  (c) Copyright 2026 "Ildar Bikmamatov" <support@bayrell.org>
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -22,10 +22,5 @@ const rlt = use("Runtime.rtl");
 exports.MODULE_NAME = "Runtime.MemoryAI";
 const add = rlt.add(__dirname, exports);
 
-add("Runtime.MemoryAI.Database.Agent");
-add("Runtime.MemoryAI.Database.Memory");
-add("Runtime.MemoryAI.Database.MemoryVersion");
-add("Runtime.MemoryAI.Database.Space");
-add("Runtime.MemoryAI.Database.Migrations.MemoryMigration");
 add("Runtime.MemoryAI.Database.ModuleDescription");
 add("Runtime.MemoryAI.ModuleDescription");

@@ -1,7 +1,7 @@
 /*!
- *  BayLang Technology
+ *  BayLang AI
  *
- *  (c) Copyright 2016-2025 "Ildar Bikmamatov" <support@bayrell.org>
+ *  (c) Copyright 2026 "Ildar Bikmamatov" <support@bayrell.org>
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -56,7 +56,9 @@ class AgentListApi extends SearchApi
 	void getDataRules(MapType rules)
 	{
 		rules.addType("search", new StringType());
-		rules.addType("space_id", new IntegerType());
+		rules.addType("foreign_key", new MapType{
+			"space_id": new IntegerType(),
+		});
 	}
 	
 	
@@ -87,13 +89,13 @@ class AgentListApi extends SearchApi
 		if (this.data.has("search"))
 		{
 			string search = this.data.get("search");
-			q.where("name", "LIKE", "%" ~ search ~ "%");
+			if (search) q.where("name", "%like%", search);
 		}
 		
 		/* Filter by space_id if provided */
-		if (this.data.has("space_id"))
+		int space_id = this.foreign_key.get("space_id");
+		if (space_id > 0)
 		{
-			int space_id = this.data.get("space_id");
 			q.where("space_id", "=", space_id);
 		}
 	}

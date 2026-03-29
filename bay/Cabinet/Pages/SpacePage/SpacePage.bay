@@ -1,7 +1,7 @@
 /*!
- *  BayLang Technology
+ *  BayLang AI
  *
- *  (c) Copyright 2016-2025 "Ildar Bikmamatov" <support@bayrell.org>
+ *  (c) Copyright 2026 "Ildar Bikmamatov" <support@bayrell.org>
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -22,6 +22,10 @@
 <use name="Runtime.Widget.Input" component="true" />
 <use name="Runtime.Widget.TextArea" component="true" />
 <use name="Runtime.Widget.Dialog.Dialog" component="true" />
+<use name="Runtime.Widget.Form.FormRow" component="true" />
+<use name="Runtime.Widget.Table.TableWrap" component="true" />
+<use name="Runtime.MemoryAI.Cabinet.Pages.Icon" component="true" />
+<use name="Runtime.MemoryAI.Models.Space" />
 
 <style lang="scss">
 .space_page {
@@ -79,125 +83,35 @@
 			border-color: var(--color-primary);
 			background: var(--color-background-secondary);
 		}
-	}
-
-	&__item_name {
-		font-size: 18px;
-		font-weight: 600;
-		margin-bottom: 8px;
-		color: var(--color-text);
-	}
-
-	&__item_description {
-		font-size: 14px;
-		color: var(--color-text-secondary);
-	}
-
-	&__editor {
-		background: var(--color-background);
-		border: 1px solid var(--color-border);
-		border-radius: 8px;
-		padding: 20px;
-		margin-top: 20px;
-	}
-
-	&__editor_title {
-		font-size: 18px;
-		font-weight: 600;
-		margin-bottom: 15px;
-		color: var(--color-text);
-	}
-
-	&__form {
-		display: flex;
-		flex-direction: column;
-		gap: 15px;
-	}
-
-	&__form_row {
-		display: flex;
-		flex-direction: column;
-		gap: 5px;
 		
-		.textarea{
-			min-height: 200px;
+		&_header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 10px;
 		}
-	}
 
-	&__form_label {
-		font-size: 14px;
-		font-weight: 500;
-		color: var(--color-text);
-	}
+		&_name {
+			font-size: 18px;
+			color: var(--color-text);
+		}
 
-	&__form_actions {
-		display: flex;
-		gap: 10px;
-		margin-top: 10px;
-	}
-
-	&__loading {
-		text-align: center;
-		padding: 40px;
-		color: var(--color-text-secondary);
+		&_description {
+			font-size: 14px;
+			color: var(--color-text-secondary);
+		}
+		
+		&_actions {
+			display: flex;
+			gap: 8px;
+			.icon{
+				width: 20px;
+				height: 20px;
+			}
+		}
 	}
 }
 </style>
-
-<template name="renderDialog">
-	<Dialog model={{ this.model.dialog }}>
-		<slot name="title">
-			{{ this.model.selected_id > 0 ? 'Edit Space' : 'Create Space' }}
-		</slot>
-		<slot name="content">
-			%if (this.model.is_editing)
-			{
-				<div class="space_page__form">
-					<div class="space_page__form_row">
-						<label class="space_page__form_label">Name</label>
-						<Input
-							name="name"
-							value={{ this.model.space.name }}
-							placeholder="Enter name"
-							@event:valueChange="this.onFieldChange('name', event.value)"
-						/>
-					</div>
-					<div class="space_page__form_row">
-						<label class="space_page__form_label">Description</label>
-						<TextArea
-							name="description"
-							value={{ this.model.space.description }}
-							placeholder="Enter description"
-							@event:valueChange="this.onFieldChange('description', event.value)"
-						/>
-					</div>
-					%render this.renderWidget(this.model.result, {
-						"class": "result--center",
-					});
-				</div>
-			}
-		</slot>
-		<slot name="footer">
-			<div class="space_page__form_actions">
-				<Button
-					styles=["primary"]
-					@event:click="this.onSave()"
-				>Save</Button>
-				%if (this.model.selected_id > 0)
-				{
-					<Button
-						styles=["danger"]
-						@event:click="this.onDelete()"
-					>Delete</Button>
-				}
-				<Button
-					styles=["secondary"]
-					@event:click="this.onCancel()"
-				>Cancel</Button>
-			</div>
-		</slot>
-	</Dialog>
-</template>
 
 <template>
 	<div class="space_page">
@@ -212,49 +126,46 @@
 			</div>
 		</div>
 		
-		<!-- Search -->
-		<div class="space_page__search">
-			<Input
-				class="space_page__search_input"
-				name="search"
-				value={{ this.model.search }}
-				placeholder="Search spaces..."
-				@event:valueChange="this.onSearchChange(event.value)"
-				@event:keypress="this.onKeypress(event)"
-			/>
-			<Button
-				styles=["secondary"]
-				@event:click="this.onSearch()"
-			>Search</Button>
-		</div>
-		
-		<!-- Loading -->
-		%if (this.model.is_loading)
-		{
-			<div class="space_page__loading">
-				Loading...
-			</div>
-		}
-		
-		<!-- List -->
-		%if (not this.model.is_loading)
-		{
-			<div class="space_page__list">
-				%for (var item in this.model.spaces)
-				{
-					<div
-						class="space_page__item"
-						class={{ "item.id == this.model.selected_id" ?"space_page__item--active" : "" }}
-						@click="this.selectSpace(item.id)"
-					>
-						<div class="space_page__item_name">{{ item.name }}</div>
-						<div class="space_page__item_description">{{ item.description }}</div>
-					</div>
-				}
-			</div>
-		}
-		
-		%render this.renderDialog();
+		<TableWrap model={{ this.model.manager }}>
+			<slot name="filter">
+				<!-- Search -->
+				<div class="space_page__search">
+					<Input
+						class="space_page__search_input"
+						name="search"
+						value={{ this.model.search }}
+						placeholder="Search spaces..."
+						@event:valueChange="this.onSearchChange(event.value)"
+						@event:keypress="this.onKeypress(event)"
+					/>
+					<Button
+						styles=["secondary"]
+						@event:click="this.onSearch()"
+					>Search</Button>
+				</div>
+			</slot>
+			<slot name="table">
+				<div class="space_page__list">
+					%for (var item in this.spaces)
+					{
+						<a
+							href={{ this.layout.url("cabinet:memory:agent", { "space_id": item.id }) }}
+							class="space_page__item nolink"
+							class={{ item.id == this.model.selected_id ? "space_page__item--active" : "" }}
+						>
+							<div class="space_page__item_header">
+								<div class="space_page__item_name">{{ item.name }}</div>
+								<div class="space_page__item_actions">
+									<Icon name="edit" @event:click="this.showEdit(event, item);" />
+									<Icon name="delete" @event:click="this.showDelete(event, item);" />
+								</div>
+							</div>
+							<div class="space_page__item_description">{{ item.description }}</div>
+						</a>
+					}
+				</div>
+			</slot>
+		</TableWrap>
 	</div>
 </template>
 
@@ -262,11 +173,20 @@
 
 
 /**
+ * Returns spaces
+ */
+computed Vector spaces()
+{
+	return this.model.manager.table.items;
+}
+
+
+/**
  * Handle search change
  */
 void onSearchChange(string value)
 {
-	this.model.updateSearch(value);
+	this.model.search = value;
 }
 
 
@@ -275,10 +195,9 @@ void onSearchChange(string value)
  */
 void onKeypress(var event)
 {
-	/* Check if Enter key was pressed (key code 13) */
 	if (event.keyCode == 13)
 	{
-		this.model.updateSearch(event.target.value);
+		this.onSearchChange(event.target.value);
 		this.onSearch();
 	}
 }
@@ -289,16 +208,7 @@ void onKeypress(var event)
  */
 void onSearch()
 {
-	this.model.loadSpaces();
-}
-
-
-/**
- * Select space for editing
- */
-void selectSpace(int id)
-{
-	this.model.selectSpace(id);
+	this.model.searchFilter();
 }
 
 
@@ -307,44 +217,31 @@ void selectSpace(int id)
  */
 void createSpace()
 {
-	this.model.createSpace();
+	this.model.manager.showAddDialog();
 }
 
 
 /**
- * Handle field change
+ * Show edit dialog
  */
-void onFieldChange(string field, string value)
+void showEdit(var event, Space item)
 {
-	this.model.updateField(field, value);
+	this.model.manager.showEditDialog(item.copy());
+	event.stopPropagation();
+	event.preventDefault();
 }
 
 
 /**
- * Save space
+ * Show delete dialog
  */
-async void onSave()
+void showDelete(var event, Space item)
 {
-	await this.model.saveSpace();
+	this.model.manager.showDeleteDialog(item.copy());
+	event.stopPropagation();
+	event.preventDefault();
 }
 
-
-/**
- * Delete space
- */
-async void onDelete()
-{
-	await this.model.deleteSpace();
-}
-
-
-/**
- * Cancel editing
- */
-void onCancel()
-{
-	this.model.cancelEdit();
-}
 </script>
 
 </class>

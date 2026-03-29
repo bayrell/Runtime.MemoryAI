@@ -1,0 +1,134 @@
+/*!
+ *  BayLang AI
+ *
+ *  (c) Copyright 2026 "Ildar Bikmamatov" <support@bayrell.org>
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+
+namespace Runtime.MemoryAI.Cabinet.Pages.AgentPage;
+
+use Runtime.ApiResult;
+use Runtime.BaseModel;
+use Runtime.Entity.Entity;
+use Runtime.Serializer.IntegerType;
+use Runtime.Serializer.MapType;
+use Runtime.Serializer.ObjectType;
+use Runtime.Serializer.StringType;
+use Runtime.Serializer.VectorType;
+use Runtime.MemoryAI.Cabinet.Pages.AgentPage.AgentPage;
+use Runtime.MemoryAI.Models.Agent;
+use Runtime.Web.RenderContainer;
+use Runtime.Widget.Table.TableManager;
+
+
+class AgentPageModel extends BaseModel
+{
+	string component = classof AgentPage;
+	TableManager manager = null;
+	int space_id = 0;
+	
+	
+	/**
+	 * Serialize object
+	 */
+	static void serialize(ObjectType rules)
+	{
+		parent(rules);
+		rules.addType("manager", new ObjectType());
+		rules.addType("space_id", new IntegerType());
+	}
+	
+	
+	/**
+	 * Initialize widget
+	 */
+	void initWidget(Map params)
+	{
+		parent(params);
+		this.manager = this.createWidget(
+			classof TableManager,
+			{
+				"autoload": true,
+				"api_name": "app.memory_ai.cabinet.agent",
+				"foreign_rules": new MapType
+				{
+					"space_id": new IntegerType(),
+				},
+				"data_object": classof Agent,
+				"primary_rules": new MapType
+				{
+					"id": new IntegerType(),
+				},
+				"item_rules": new ObjectType
+				{
+					"class_name": classof Agent,
+				},
+				"form_fields":
+				[
+					{
+						"name": "name",
+						"label": "Name",
+						"component": "Runtime.Widget.Input",
+					},
+					{
+						"name": "description",
+						"label": "Description",
+						"component": "Runtime.Widget.TextArea",
+					}
+				],
+				"title": method this.getTitle,
+			}
+		);
+	}
+	
+	
+	/**
+	 * Load data
+	 */
+	async void loadData(RenderContainer container)
+	{
+		var route = this.layout.get("route");
+		this.space_id = route.matches.get("space_id");
+		this.manager.setForeignKey({
+			"space_id": this.space_id
+		});
+		
+		await parent(container);
+	}
+	
+	
+	/**
+	 * Search
+	 */
+	async void searchFilter()
+	{
+		this.manager.loader.setApiParams({
+			"search": this.search,
+		})
+		await this.manager.loader.reload();
+	}
+	
+	
+	/**
+	 * Returns title
+	 */
+	string getTitle(string action, Map item)
+	{
+		if (action == "add") return "Add agent";
+		if (action == "edit") return "Edit agent " ~ item.get("name");
+		if (action == "delete") return "Delete agent " ~ item.get("name");
+		if (action == "delete_message") return "Do you really want to delete?";
+		return "";
+	}
+}

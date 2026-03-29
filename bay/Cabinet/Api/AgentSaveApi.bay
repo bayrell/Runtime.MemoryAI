@@ -1,7 +1,7 @@
 /*!
- *  BayLang Technology
+ *  BayLang AI
  *
- *  (c) Copyright 2016-2025 "Ildar Bikmamatov" <support@bayrell.org>
+ *  (c) Copyright 2026 "Ildar Bikmamatov" <support@bayrell.org>
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -48,6 +48,18 @@ class AgentSaveApi extends SaveApi
 	Vector<Middleware> getMiddleware() =>
 	[
 	];
+	
+	
+	/**
+	 * Returns data rules
+	 */
+	void getDataRules(MapType rules)
+	{
+		parent(rules);
+		rules.addType("foreign_key", new MapType{
+			"space_id": new IntegerType(),
+		});
+	}
 	
 	
 	/**
@@ -102,6 +114,9 @@ class AgentSaveApi extends SaveApi
 	async void buildQuery(Query q)
 	{
 		await parent(q);
+		
+		int space_id = this.foreign_key.get("space_id");
+		q.where("space_id", "=", space_id);
 	}
 	
 	
@@ -111,6 +126,9 @@ class AgentSaveApi extends SaveApi
 	async void onSaveBefore()
 	{
 		await parent();
+		
+		int space_id = this.foreign_key.get("space_id");
+		this.item.set("space_id", space_id);
 	}
 	
 	

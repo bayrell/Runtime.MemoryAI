@@ -1,7 +1,7 @@
 /*!
- *  BayLang Technology
+ *  BayLang AI
  *
- *  (c) Copyright 2016-2025 "Ildar Bikmamatov" <support@bayrell.org>
+ *  (c) Copyright 2026 "Ildar Bikmamatov" <support@bayrell.org>
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -24,6 +24,7 @@ use Runtime.ORM.Query;
 use Runtime.Serializer.IntegerType;
 use Runtime.Serializer.MapType;
 use Runtime.Serializer.StringType;
+use Runtime.Serializer.Required;
 use Runtime.Web.Annotations.ApiMethod;
 use Runtime.Widget.Api.SaveApi;
 
@@ -56,6 +57,7 @@ class SpaceSaveApi extends SaveApi
 	void getItemRules(MapType rules)
 	{
 		rules.addType("id", new IntegerType());
+		rules.addType("name", new Required());
 		rules.addType("name", new StringType());
 		rules.addType("description", new StringType());
 	}
@@ -143,7 +145,7 @@ class SpaceSaveApi extends SaveApi
 	 * Delete action
 	 */
 	@ApiMethod{ "name": "delete" }
-	async void actionDelete()
+		async void actionDelete()
 	{
 		await parent();
 	}
